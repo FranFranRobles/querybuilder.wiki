@@ -37,12 +37,12 @@ Or from the Package Manager Console
 `Install-Package SqlKata.Execution`    
 
 # Supported Databases
-## MySQL 
-## Sqlite
-## Postgres
-## Sql Server
-## Oracle
-## Firebird
+* MySQL   
+* Sqlite   
+* Postgres   
+* Sql Server   
+* Oracle   
+* Firebird   
 # Features
 ## Compilers
 Compilers are the component responsible to transform a Query instance to a SQL string that can be executed directly by the database engine.
@@ -56,21 +56,20 @@ Theoretically the output of different compilers should be similar, this is true 
 `new Query("Posts").Limit(10).Offset(20);`    
 
 Sql Server   
-
 `SELECT * FROM [Posts] ORDER BY (SELECT 0) OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY`    
 
-Legacy Sql Server (< 2012)
-
+Legacy Sql Server (< 2012)   
 `SELECT * FROM (`
     `SELECT *, ROW_NUMBER() OVER (ORDER BY (SELECT 0)) AS [row_num] FROM [Posts]`
 `) WHERE [row_num] BETWEEN 21 AND 30`   
 
 MySql   
-
 `SELECT * FROM `Posts` LIMIT 10 OFFSET 20`   
-PostgreSql
 
-SELECT * FROM "Posts" LIMIT 10 OFFSET 20
+PostgreSql   
+
+`SELECT * FROM "Posts" LIMIT 10 OFFSET 20`
+
 In this documentation, we will display the queries compiled by the SqlServer Compiler only, except for the queries where the output is not the same.
 
 Supporting Legacy SqlServer < 2012
@@ -80,6 +79,56 @@ Set the UseLegacyPagination flag to true if you want to target legacy Sql Server
      `UseLegacyPagination = true`
  `}`
 ## Select
+Select a single or many columns
+
+`new Query("Posts").Select("Id", "Title", "CreatedAt as Date");`    
+`SELECT [Id], [Title], [CreatedAt] AS [Date] FROM [Posts]`    
+Note: You can use the as keyword to alias a column in the select list   
+
+Sub query    
+Select from a sub query    
+
+`var countQuery = new Query("Comments").WhereColumns("Comments.PostId", "Posts.Id").AsCount();`   
+
+`new Query("Posts").Select("Id").Select(countQuery, "CommentsCount");`    
+`SELECT [Id], (SELECT COUNT(*) AS [count] FROM [Comments] WHERE [Comments].[PostId] = [Posts].[Id]) AS [CommentsCount] FROM [Posts]`    
+Raw
+Your friend when you need the full freedom
+
+`new Query("Posts").Select("Id").SelectRaw("count(1) over(partition by AuthorId) as PostsByAuthor")`   
+`SELECT [Id], count(1) over(partition by AuthorId) as PostsByAuthor FROM [Posts]`   
+
+Identify columns and tables inside Raw   
+You can wrap your identifier inside [ and ] so they get recognized by SqlKata as an identifier, so we can rewrite the same example above as   
+
+new Query("Posts").Select("Id").SelectRaw("count(1) over(partition by [AuthorId]) as [PostsByAuthor]")
+Now AuthorId and PostsByAuthor get wrapped with the compiler identifiers, this is helpful especially for case sensitive engine like PostgreSql.
+
+In SqlServer   
+`SELECT [Id], count(1) over(partition by [AuthorId]) as [PostsByAuthor] FROM [Posts]`    
+
+In Postgres    
+`SELECT "Id", count(1) over(partition by "AuthorId") as "PostsByAuthor" FROM "Posts"`   
+
+In MySql   
+ `` SELECT `Id`, count(1) over(partition by `AuthorId`) as `PostsByAuthor` FROM `Posts` `` 
+
+Expanding Columns Expression (Braces Expansions)    
+Starting v1.1.2, you can use the Braces Expansions feature, to select multiple columns at the same time. This will allow  
+   you to write the same query in a more compact way.   
+
+`new Query("Users")`   
+    `.Join("Profiles", "Profiles.UserId", "Users.Id")`   
+    `.Select("Users.{Id, Name, LastName}", "Profiles.{GithubUrl, Website}")`   
+
+Same as writing
+
+`new Query("Users")`   
+    `.Join("Profiles", "Profiles.UserId", "Users.Id")`   
+    `.Select("Users.Id", "Users.Name", "Users.LastName", "Profiles.GithubUrl", "Profiles.Website")`   
+
+`SELECT [Users].[Id], [Users].[Name], [Users].[LastName], [Profiles].[GithubUrl], [Profile].[Website] FROM [Users]`   
+    `JOIN [Profiles] ON [Profiles.UserId] = [Users].[Id]`   
 ## From
 ## Where
 ## String Operations
