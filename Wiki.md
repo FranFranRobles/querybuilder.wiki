@@ -130,6 +130,40 @@ Same as writing
 `SELECT [Users].[Id], [Users].[Name], [Users].[LastName], [Profiles].[GithubUrl], [Profile].[Website] FROM [Users]`   
     `JOIN [Profiles] ON [Profiles.UserId] = [Users].[Id]`   
 ## From
+The Query constructor takes an optional parameter to set the from clause
+
+`new Query("Posts");`   
+Or you can use the From method to set it   
+
+`new Query().From("Posts");`    
+`SELECT * FROM [Posts]`    
+Alias
+To alias the table you should use the as syntax
+
+`new Query("Posts as p")`   
+`SELECT * FROM [Posts] AS [p]`   
+
+From a Sub Query   
+You can select from a sub query by passing a Query instance to the From method or you can use the Lambda function overload.    
+
+`var fewMonthsAgo = DateTime.UtcNow.AddMonths(-6);`   
+`var oldPostsQuery = new Query("Posts").Where("Date", "<", fewMonthsAgo).As("old");`   
+
+`new Query().From(oldPostsQuery).OrderByDesc("Date");`   
+`SELECT * FROM (SELECT * FROM [Posts] WHERE [Date] < '2017-06-01 6:31:26') AS [old] ORDER BY [Date] DESC`   
+
+You can rewrite the same query by using the Lambda function overload   
+`new Query().From(q =>`   
+    `q.From("Posts").Where("Date", "<", fewMonthsAgo).As("old")`   
+`).OrderByDesc("Date");`   
+
+From a Raw expression   
+The FromRaw method let you write raw expressions.   
+
+for example in SqlServer you can use the TABLESAMPLE to get a 10% sample of the total rows in the comments table.
+
+    ` var query = new Query().FromRaw("Comments TABLESAMPLE SYSTEM (10 PERCENT)") `   
+`SELECT * FROM Comments TABLESAMPLE SYSTEM (10 PERCENT)`   
 ## Where
 ## String Operations
 ## Date Operations
