@@ -6,21 +6,21 @@ Written in C#, the language we all love, you can check the source code on SqlKat
 It uses parameter binding technique to protect your application against SQL injection attacks. There is no need to clean strings being passed as bindings.
 
 In addition to protection against SQL injection attacks, this technique speeds up your query execution by letting the SQL engine caches and reuses the same query plan even if the parameters are changed.
-
-`IEnumerable<Post> posts = await db.Query("Posts")`    
-    ` .Where("Likes", ">", 10) `      
-    ` .WhereIn("Lang", new [] {"en", "fr"})  `     
-    ` .WhereNotNull("AuthorId")`      
-    ` .OrderByDesc("Date")`      
-    ` .Select("Id", "Title")`       
-    ` .GetAsync<Post>();`   
+<pre>
+IEnumerable<Post> posts = await db.Query("Posts")    
+     .Where("Likes", ">", 10)       
+     .WhereIn("Lang", new [] {"en", "fr"})     
+     .WhereNotNull("AuthorId")      
+     .OrderByDesc("Date")      
+     .Select("Id", "Title")       
+     .GetAsync<Post>();   
       
-`SELECT [Id], [Title] FROM [Posts] WHERE `      
-  `[Likes] > @p1 AND`      
-  `[Lang] IN ( @p2, @p3 ) AND`          
-  `[AuthorId] IS NOT NULL`       
-`ORDER BY [Date] DESC`      
-
+SELECT [Id], [Title] FROM [Posts] WHERE       
+  [Likes] > @p1 AND      
+  [Lang] IN ( @p2, @p3 ) AND          
+  [AuthorId] IS NOT NULL       
+ORDER BY [Date] DESC      
+</pre>
 ### Installation    
 SqlKata is supported on both net fx and netstandard frameworks.
 
@@ -87,11 +87,12 @@ Note: You can use the as keyword to alias a column in the select list
 
 Sub query    
 Select from a sub query    
+<pre>
+var countQuery = new Query("Comments").WhereColumns("Comments.PostId", "Posts.Id").AsCount();   
 
-`var countQuery = new Query("Comments").WhereColumns("Comments.PostId", "Posts.Id").AsCount();`   
-
-`new Query("Posts").Select("Id").Select(countQuery, "CommentsCount");`    
-`SELECT [Id], (SELECT COUNT(*) AS [count] FROM [Comments] WHERE [Comments].[PostId] = [Posts].[Id]) AS [CommentsCount] FROM [Posts]`    
+new Query("Posts").Select("Id").Select(countQuery, "CommentsCount");    
+SELECT [Id], (SELECT COUNT(*) AS [count] FROM [Comments] WHERE [Comments].[PostId] = [Posts].[Id]) AS [CommentsCount] FROM [Posts] 
+</pre>   
 Raw
 Your friend when you need the full freedom
 
@@ -101,7 +102,8 @@ Your friend when you need the full freedom
 Identify columns and tables inside Raw   
 You can wrap your identifier inside [ and ] so they get recognized by SqlKata as an identifier, so we can rewrite the same example above as   
 
-new Query("Posts").Select("Id").SelectRaw("count(1) over(partition by [AuthorId]) as [PostsByAuthor]")
+`new Query("Posts").Select("Id").SelectRaw("count(1) over(partition by [AuthorId]) as [PostsByAuthor]")`   
+
 Now AuthorId and PostsByAuthor get wrapped with the compiler identifiers, this is helpful especially for case sensitive engine like PostgreSql.
 
 In SqlServer   
@@ -116,19 +118,20 @@ In MySql
 Expanding Columns Expression (Braces Expansions)    
 Starting v1.1.2, you can use the Braces Expansions feature, to select multiple columns at the same time. This will allow  
    you to write the same query in a more compact way.   
-
-`new Query("Users")`   
-    `.Join("Profiles", "Profiles.UserId", "Users.Id")`   
-    `.Select("Users.{Id, Name, LastName}", "Profiles.{GithubUrl, Website}")`   
-
+<pre>
+new Query("Users")   
+    .Join("Profiles", "Profiles.UserId", "Users.Id")   
+    .Select("Users.{Id, Name, LastName}", "Profiles.{GithubUrl, Website}")   
+</pre>
 Same as writing
+<pre>
+new Query("Users")   
+    .Join("Profiles", "Profiles.UserId", "Users.Id")   
+    .Select("Users.Id", "Users.Name", "Users.LastName", "Profiles.GithubUrl", "Profiles.Website")   
 
-`new Query("Users")`   
-    `.Join("Profiles", "Profiles.UserId", "Users.Id")`   
-    `.Select("Users.Id", "Users.Name", "Users.LastName", "Profiles.GithubUrl", "Profiles.Website")`   
-
-`SELECT [Users].[Id], [Users].[Name], [Users].[LastName], [Profiles].[GithubUrl], [Profile].[Website] FROM [Users]`   
-    `JOIN [Profiles] ON [Profiles.UserId] = [Users].[Id]`   
+SELECT [Users].[Id], [Users].[Name], [Users].[LastName], [Profiles].[GithubUrl], [Profile].[Website] FROM [Users]   
+    JOIN [Profiles] ON [Profiles.UserId] = [Users].[Id]   
+</pre>
 ## From
 The Query constructor takes an optional parameter to set the from clause
 
@@ -145,25 +148,27 @@ To alias the table you should use the as syntax
 
 From a Sub Query   
 You can select from a sub query by passing a Query instance to the From method or you can use the Lambda function overload.    
+<pre>
+var fewMonthsAgo = DateTime.UtcNow.AddMonths(-6);   
+var oldPostsQuery = new Query("Posts").Where("Date", "<", fewMonthsAgo).As("old");   
 
-`var fewMonthsAgo = DateTime.UtcNow.AddMonths(-6);`   
-`var oldPostsQuery = new Query("Posts").Where("Date", "<", fewMonthsAgo).As("old");`   
-
-`new Query().From(oldPostsQuery).OrderByDesc("Date");`   
-`SELECT * FROM (SELECT * FROM [Posts] WHERE [Date] < '2017-06-01 6:31:26') AS [old] ORDER BY [Date] DESC`   
-
+new Query().From(oldPostsQuery).OrderByDesc("Date");   
+SELECT * FROM (SELECT * FROM [Posts] WHERE [Date] < '2017-06-01 6:31:26') AS [old] ORDER BY [Date] DESC   
+</pre>
 You can rewrite the same query by using the Lambda function overload   
-`new Query().From(q =>`   
-    `q.From("Posts").Where("Date", "<", fewMonthsAgo).As("old")`   
-`).OrderByDesc("Date");`   
-
+<pre>
+new Query().From(q =>   
+    q.From("Posts").Where("Date", "<", fewMonthsAgo).As("old")   
+).OrderByDesc("Date");   
+</pre>
 From a Raw expression   
 The FromRaw method let you write raw expressions.   
 
 for example in SqlServer you can use the TABLESAMPLE to get a 10% sample of the total rows in the comments table.
-
+<pre>
     ` var query = new Query().FromRaw("Comments TABLESAMPLE SYSTEM (10 PERCENT)") `   
 `SELECT * FROM Comments TABLESAMPLE SYSTEM (10 PERCENT)`   
+</pre>
 ## Where
 SqlKata offers many useful methods to make it easy writing Where conditions.   
 
@@ -173,31 +178,32 @@ So you can use OrWhereNull to apply a boolean OR operator and WhereNotNull or Or
 
 Basic Where   
 The second parameter of the where method is optional and defaulting to = if omitted, so these two statements are totally the same.    
+<pre>
+new Query().Where("Id", 10);    
 
-`new Query().Where("Id", 10);`    
-
-`// since `=` is the default operator`     
-`new Query().Where("Id", "=", 10);`     
-`new Query("Posts").WhereFalse("IsPublished").Where("Score", ">", 10);`     
-`SELECT * FROM [Posts] WHERE [IsPublished] = 0 AND [Score] > 10`   
-
+// since `=` is the default operator     
+new Query().Where("Id", "=", 10);     
+new Query("Posts").WhereFalse("IsPublished").Where("Score", ">", 10);     
+SELECT * FROM [Posts] WHERE [IsPublished] = 0 AND [Score] > 10   
+</pre>
 Note: The same apply for WhereNot, OrWhere and OrWhereNot.   
 
 Multiple fields    
 If you want to filter your query against multiple fields, pass an object that represents col/values.   
-
-`var query = new Query("Posts").Where(new {`   
-    `Year = 2017 ,`    
-    `CategoryId = 198 ,`      
-    `IsPublished = true,`   
-`});`   
-`SELECT * FROM [Posts] WHERE [Year] = 2017 AND [CategoryId] = 198 AND [IsPublished] = True`   
-
+<pre>
+var query = new Query("Posts").Where(new {   
+    Year = 2017 ,    
+    CategoryId = 198 ,      
+    IsPublished = true,   
+});   
+SELECT * FROM [Posts] WHERE [Year] = 2017 AND [CategoryId] = 198 AND [IsPublished] = True   
+</pre>
 WhereNull, WhereTrue and WhereFalse   
 To filter against NULL, boolean true and boolean false values.   
-
-`db.Query("Users").WhereFalse("IsActive").OrWhereNull("LastActivityDate");`   
-`SELECT * FROM [Users] WHERE [IsActive] = 0 AND [LastActivityDate] IS NULL`   
+<pre>
+db.Query("Users").WhereFalse("IsActive").OrWhereNull("LastActivityDate");   
+SELECT * FROM [Users] WHERE [IsActive] = 0 AND [LastActivityDate] IS NULL 
+</pre>  
 Note: the above methods will put the values literally in the generated sql and do not use parameter bindings techniques.   
 
 Sub Query   
@@ -212,39 +218,41 @@ Note: The sub query should return one scalar cell to compare with, so you may ne
 
 Nested conditions and Grouping   
 To group your conditions, just wrap them inside another Where block.   
-
-`new Query("Posts").Where(q =>`   
-    `q.WhereFalse("IsPublished").OrWhere("CommentsCount", 0)`   
-`);`   
-`SELECT * FROM [Posts] WHERE ([IsPublished] = 0 OR [CommentsCount] = 0)`   
-
+<pre>
+new Query("Posts").Where(q =>   
+    q.WhereFalse("IsPublished").OrWhere("CommentsCount", 0)   
+);   
+SELECT * FROM [Posts] WHERE ([IsPublished] = 0 OR [CommentsCount] = 0)   
+</pre>
 Comparing two columns    
 Use this method when you want to compare two columns together.   
-
-`new Query("Posts").WhereColumns("Upvotes", ">", "Downvotes");`     
-`SELECT * FROM [Posts] WHERE [Upvotes] > [Downvotes]`    
-
+<pre>
+new Query("Posts").WhereColumns("Upvotes", ">", "Downvotes");     
+SELECT * FROM [Posts] WHERE [Upvotes] > [Downvotes]    
+</pre>
 Where In    
 Pass an IEnumerable<T> to apply the SQL WHERE IN condition.    
 
+<pre>
 `new Query("Posts").WhereNotIn("AuthorId", new [] {1, 2, 3, 4, 5});`      
 `SELECT * FROM [Posts] WHERE [AuthorId] NOT IN (1, 2, 3, 4, 5)`    
+</pre>
 You can pass a Query instance to filter against a sub query   
+<pre>
+var blocked = new Query("Authors").Where("Status", "blocked").Select("Id");     
 
-`var blocked = new Query("Authors").Where("Status", "blocked").Select("Id");`     
-
-`new Query("Posts").WhereNotIn("AuthorId", blocked);`     
-`SELECT * FROM [Posts] WHERE [AuthorId] NOT IN (SELECT [Id] FROM [Authors] WHERE [Status] = 'blocked')`    
-
+new Query("Posts").WhereNotIn("AuthorId", blocked);     
+SELECT * FROM [Posts] WHERE [AuthorId] NOT IN (SELECT [Id] FROM [Authors] WHERE [Status] = 'blocked')    
+</pre>
 Note: The sub query should return one column    
 
 Where Exists    
 To select all posts that have at least one comment.    
-
-`new Query("Posts").WhereExists(q =>`    
-    `q.From("Comments").WhereColumns("Comments.PostId", "=", "Posts.Id")`    
-`);`    
-
+<pre>
+new Query("Posts").WhereExists(q =>    
+    q.From("Comments").WhereColumns("Comments.PostId", "=", "Posts.Id")    
+);    
+</pre>
 In Sql Server    
 `SELECT * FROM [Posts] WHERE EXISTS (SELECT TOP (1) 1 FROM [Comments] WHERE [Id] = [Posts].[Id])`        
 
