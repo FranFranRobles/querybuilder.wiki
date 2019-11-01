@@ -404,9 +404,68 @@ In some advanced cases you may need to apply some constraints on the join clause
 `);`    
 `SELECT * FROM [comments] LEFT JOIN [Posts] ON ([Posts].[Id] = [Comments].[Id] AND [Comments].[AuthorId] IS NOT NULL)`   
 ## Group
+GroupBy    
+`var query = new Query("Comments")`    
+`                .Select("PostId")`    
+`                .SelectRaw("count(1) as count")`   
+`                .GroupBy("PostId");`    
+`SELECT [PostId], count(1) as count FROM [Comments] GROUP BY [PostId]`    
+GroupByRaw
+`var query = new Query("Companies")`     
+`    .Select("Profit")`     
+`    .SelectRaw("COUNT(*) as count")`    
+`    .GroupByRaw("Profit WITH ROLLUP");`    
+
+In PostgreSql    
+`SELECT "Profit", COUNT(*) as count FROM "Companies" GROUP BY Profit WITH ROLLUP`    
 ## Order
+OrderBy    
+`var query = new Query("Comments").OrderBy("Date").OrderByDesc("Name");`   
+`SELECT * FROM [Comments] ORDER BY [Date], [Name] DESC`   
+
+OrderByRaw   
+`var query = new Query("Comments").OrderByRaw("[Likes] DESC NULLS LAST")`   
+
+In PostgreSql    
+`SELECT * FROM "Comments" ORDER BY "Likes" DESC NULLS LAST`    
 ## Having
+`var commentsCount = new Query("Comments").Select("PostId").SelectRaw("count(1) as Count").GroupBy("PostId");`    
+
+`var query = new Query().From(commentsCount).Having("Count", ">", 100);`    
+`SELECT * FROM (SELECT [PostId], count(1) as Count FROM [Comments] GROUP BY [PostId]) HAVING [Count] > 100`    
+
+HavingRaw
+`var query = new Query("Comments").Select("PostId").SelectRaw("count(1) as Count").GroupBy("PostId").HavingRaw("count(1) > 
+ 50");`   
+
+`SELECT [PostId], count(1) as Count FROM [Comments] GROUP BY [PostId] HAVING count(1) > 50`   
 ## Union / Except / Intersect
+
+SqlKata allows you to combine multiple queries using one of the following available operators union, intersect and except by providing the following methods Union, UnionAll, Intersect, IntersectAll, Except and ExceptAll.    
+
+the above methods accept either an instance of Query or a labmda expression   
+
+`var phones = new Query("Phones");`   
+`var laptops = new Query("Laptops");`    
+
+`var mobiles = laptops.Union(phones);`  
+`(SELECT * FROM [Laptops]) UNION (SELECT * FROM [Phones])`    
+
+Or by using the labmda overload    
+
+`var mobiles = new Query("Laptops").ExceptAll(q => q.From("OldLaptops"));`    
+`(SELECT * FROM [Laptops]) EXCEPT ALL (SELECT * FROM [OldLaptops])`    
+
+Combining Raw Expressions    
+You can always use the CombineRaw method to append raw expressions    
+
+`var mobiles = new Query("Laptops").CombineRaw("union all select * from OldLaptops");`     
+
+`SELECT * FROM [Laptops] union all select * from OldLaptops`    
+Off course you can use the table identifier characters [ and ] to instruct SqlKata to wrap the tables/columns keywords.   
+
+`var mobiles = new Query("Laptops").CombineRaw("union all select * from [OldLaptops]");`    
+`SELECT * FROM [Laptops] union all select * from [OldLaptops]`    
 ## Common Table Expression(With)
 ## Useful Methods
 ## Insert / Update / Delete
