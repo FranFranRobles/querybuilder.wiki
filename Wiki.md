@@ -268,9 +268,109 @@ In Sql Server
 
 In PostgreSql    
 `SELECT * FROM "Posts" WHERE lower("Title") = 'sql'`   
+
 ## String Operations
+SqlKata Query Builder provides WhereStarts, WhereEnds, WhereContains and WhereLike methods to deal with string like types.   
+
+By default all string operations are case insensitive, by applying the database LOWER() and converting the value provided to lowercase.    
+
+To override this behavior you can pass a boolean true to the last parameter caseSensitive of these methods.    
+`new Query("Posts").WhereEnds("Title", "Book")`    
+` SELECT * FROM [Posts] WHERE LOWER([Title]) LIKE '%book' `    
+
+Using the case sensitive overload    
+`new Query("Posts").WhereStarts("Title", "Book", true)`      
+`SELECT * FROM [Posts] WHERE [Title] LIKE Book%`   
+   
+Using the native WhereLike method    
+`new Query("Posts").WhereLike("Title", "Book")`    
+`SELECT * FROM "Posts" WHERE LOWER("Title") LIKE 'book' `    
+
 ## Date Operations
+SqlKata Query Builder provides WhereDate, WhereTime and WhereDatePart methods to deal with date columns.    
+this is useful if you want to query against a specific date part of the column.    
+
+WhereDate    
+let you query against the date part of a datetime column    
+
+`new Query("Posts").WhereDate("CreatedAt", "2018-04-01");`    
+
+In Sql Server    
+`SELECT * FROM [Posts] WHERE CAST([CreatedAt] as date) = '2018-04-01'`     
+
+In PostgreSql    
+`SELECT * FROM "Posts" WHERE "CreatedAt"::date = '2018-04-01'`   
+
+In MySql    
+`SELECT * FROM `Posts` WHERE DATE(`CreatedAt`) = '2018-04-01' `    
+
+WhereTime   
+let you query against the time part of a datetime column    
+
+`new Query("Posts").WhereTime("CreatedAt", ">", "16:30");`    
+
+In Sql Server   
+`SELECT * FROM [Posts] WHERE CAST([CreatedAt] as time) > '16:30'`     
+
+In PostgreSql    
+`SELECT * FROM "Posts" WHERE "CreatedAt"::time > '16:30'`    
+
+In MySql    
+``SELECT * FROM `Posts` WHERE TIME(`CreatedAt`) > '16:30' ``     
+WhereDatePart     
+WhereDatePart accept a datePart argument to specify the part you want to query against, the available options are: date, time, year, month, day, hour and minute.    
+
+For example to get the posts created in the first of February.    
+`new Query("Posts").WhereDatePart("day", "CreatedAt", 1).WhereDatePart("month", "CreatedAt", 2);`    
+
+In Sql Server     
+`SELECT * FROM [Posts] WHERE DATEPART(DAY, [CreatedAt]) = 1 AND DATEPART(MONTH, [CreatedAt]) = 2`     
+In Postgres   
+`SELECT * FROM "Posts" WHERE DATE_PART('DAY', "CreatedAt") = 1 AND DATE_PART('MONTH', "CreatedAt") = 2`    
+
+In MySql   
+``SELECT * FROM `Posts` WHERE DAY(`CreatedAt`) = 1 AND MONTH(`CreatedAt`) = 2 ``     
+
 ## Limit & Offset
+Limit and Offset allows you to limit the number of results returned from the database, this method is highly correlated with the OrderBy and OrderByDesc methods.    
+
+`var latestPosts = new Query("Posts").OrderByDesc("Date").Limit(10)`    
+
+In Sql Server    
+`SELECT TOP (10) * FROM [Posts] ORDER BY [Date] DESC`   
+
+In PostgreSql    
+`SELECT * FROM "Posts" ORDER BY "Date" DESC LIMIT 10`    
+
+In MySql   
+`` SELECT * FROM `Posts` ORDER BY `Date` DESC LIMIT 10 ``    
+
+Skipping records (Offset)   
+if you want to skip some records, use the Offset method.    
+
+`var latestPosts = new Query("Posts").OrderByDesc("Date").Limit(10).Offset(5);`    
+
+In Sql Server    
+`SELECT * FROM [Posts] ORDER BY [Date] DESC OFFSET 5 ROWS FETCH NEXT 10 ROWS`    
+
+In Legacy Sql Server (< 2012)    
+`SELECT * FROM (SELECT *, ROW_NUMBER() OVER (ORDER BY [Date] DESC) AS [row_num] FROM [Posts]) AS [subquery] WHERE [row_num] BETWEEN 6 AND 15`    
+
+In PostgreSql    
+`SELECT * FROM "Posts" ORDER BY "Date" DESC LIMIT 10 OFFSET 5`   
+
+In MySql    
+`` SELECT * FROM `Posts` ORDER BY `Date` DESC LIMIT 10 OFFSET 5 ``      
+Data pagination   
+You can use the ForPage method to easily paginate your data.   
+
+`var posts = new Query("Posts").OrderByDesc("Date").ForPage(2);`     
+By default this method will return 15 rows per page, you can override this value by passing an integer as a 2nd parameter.   
+
+Note: ForPage is 1-based so pass 1 for the first page   
+`var posts = new Query("Posts").OrderByDesc("Date").ForPage(3, 50);`     
+Skip & Take   
+If you are coming from a Linq background here is a bonus for you. You can use the Skip and Take methods as aliases for Offset and Limit enjoy :)   
 ## Join
 ## Group
 ## Order
