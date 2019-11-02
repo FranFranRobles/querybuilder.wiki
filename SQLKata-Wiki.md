@@ -8,6 +8,7 @@
 #Building Queries
 * [Installation](#Installation)
 * [Installation](#Installation)
+* [Installation](#Installation)
 
 # Installation 
 SqlKata provide an easy way to execute your queries, by using the famous package Dapper.    
@@ -298,7 +299,7 @@ int affected = db.Query("Books").Insert(columns, articlesQuery);
 </pre>
 Delete   
 `int affected = db.Query("Books").Where("Status", "inactive").Delete();`
-# Introduction
+# Introduction to query building
 An elegant Query Builder and Executor helps you deal with SQL queries in an elegant and predictable way.
 
 Written in C#, the language we all love, you can check the source code on SqlKata on Github
