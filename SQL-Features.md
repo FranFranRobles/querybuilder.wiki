@@ -153,21 +153,22 @@ var fewMonthsAgo = DateTime.UtcNow.AddMonths(-6);
 var oldPostsQuery = new Query("Posts").Where("Date", "<", fewMonthsAgo).As("old");   
 
 new Query().From(oldPostsQuery).OrderByDesc("Date");   
-SELECT * FROM (SELECT * FROM [Posts] WHERE [Date] < '2017-06-01 6:31:26') AS [old] ORDER BY [Date] DESC   
-</pre>
-You can rewrite the same query by using the Lambda function overload   
+SELECT * FROM (SELECT * FROM [Posts] WHERE [Date] < '2017-06-01 6:31:26') AS [old] ORDER BY [Date] DESC    
+</pre>    
+You can rewrite the same query by using the Lambda function overload    
 <pre>
 new Query().From(q =>   
     q.From("Posts").Where("Date", "<", fewMonthsAgo).As("old")   
 ).OrderByDesc("Date");   
 </pre>
+
 From a Raw expression   
 The FromRaw method let you write raw expressions.   
 
 for example in SqlServer you can use the TABLESAMPLE to get a 10% sample of the total rows in the comments table.
 <pre>
-    ` var query = new Query().FromRaw("Comments TABLESAMPLE SYSTEM (10 PERCENT)") `   
-`SELECT * FROM Comments TABLESAMPLE SYSTEM (10 PERCENT)`   
+var query = new Query().FromRaw("Comments TABLESAMPLE SYSTEM (10 PERCENT)")    
+SELECT * FROM Comments TABLESAMPLE SYSTEM (10 PERCENT)   
 </pre>
 ## Where
 SqlKata offers many useful methods to make it easy writing Where conditions.   
