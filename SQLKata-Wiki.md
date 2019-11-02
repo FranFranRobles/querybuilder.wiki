@@ -5,7 +5,7 @@ Installing SqlKata
 * []()
 * []()
 
-#Installation 
+# Installation 
 SqlKata provide an easy way to execute your queries, by using the famous package Dapper.    
 
 Installing Database Providers    
