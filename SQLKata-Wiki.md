@@ -1,4 +1,4 @@
-Installing SqlKata
+# Installing SqlKata
 * [Installation](#Installation)
 * [Project setup](#setup-your-project)
 * [Fetch Records](#fetch-records)
