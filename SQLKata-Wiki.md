@@ -6,9 +6,25 @@
 * [Inserting, Updating, Deleting](#insert--update--delete)
 
 #Building Queries
-* [Installation](#Installation)
-* [Installation](#Installation)
-* [Installation](#Installation)
+* [Introduction](#introduction-to-query-building)
+* [Supported Databases](#supported-databases)
+#Features
+*[Compiler](#compilers)
+*[Select](#select)
+*[From](#from)
+*[Select](#select)
+*[Where](#where)
+*[String Operations](#string-operations)
+*[Date Operations](#date-operations)
+*[Limit / Offset](#limit--offset)
+*[Join](#join)
+*[Group](#group)
+*[Order](#order)
+*[Having](#having)
+*[Union, Except, Intersect](#union--except--intersect)
+*[Common Table Expression(with)](#common-table-expressionwith)
+*[Useful Methods](#useful-methods)
+*[Insert, Update, Delete](#insert--update--delete-1)
 
 # Installation 
 SqlKata provide an easy way to execute your queries, by using the famous package Dapper.    
