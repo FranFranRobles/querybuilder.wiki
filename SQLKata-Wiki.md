@@ -26,6 +26,15 @@
 * [Useful Methods](#useful-methods)
 * [Insert, Update, Delete](#insert--update--delete-1)
 
+# How to contribute
+* [Clone Rep](#compilers)
+* [Select](#select)
+* [From](#from)
+* [Select](#select)
+* [Where](#where)
+
+
+
 # Installation 
 SqlKata provide an easy way to execute your queries, by using the famous package Dapper.    
 
@@ -68,7 +77,7 @@ In these cases it's recommended to use the QueryFactory factory class.
 QueryFactory    
 As it's name imply, it helps in creating Executable Queries (XQuery) instances, without the hassle of keeping references for the IDbConnection and the Compiler instances.    
 
-<pre>
+```
 var connection = new MySqlConnection(    
     "Host=localhost;Port=3306;User=user;Password=secret;Database=Users;SslMode=None"    
 );   
@@ -80,7 +89,7 @@ var users = db.Query().From("Users").Get();
 
 // or more simpler
 var users = db.Query("Users").Get(); 
-</pre>   
+``` 
 Asp.Net Core DI Container   
 On Asp.Net core projects, you can setup your container to resolve the needed instances of the factory.   
 
@@ -964,3 +973,5 @@ Update
 Delete   
 `var query = new Query("Posts").Where("Date", ">", DateTime.UtcNow.AddDays(-30)).AsDelete();`     
 `DELETE FROM [Posts] WHERE [Date] > ?`
+
+
