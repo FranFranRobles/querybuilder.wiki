@@ -1,6 +1,6 @@
 Installing SqlKata
 * [Installation](#Installation)
-* []()
+* [Project setup](#Setup Your Project)
 * []()
 * []()
 * []()
