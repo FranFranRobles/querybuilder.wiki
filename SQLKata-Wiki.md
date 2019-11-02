@@ -5,6 +5,10 @@
 * [Query Logging](#query-logging)
 * [Inserting, Updating, Deleting](#insert--update--delete)
 
+#Building Queries
+* [Installation](#Installation)
+* [Installation](#Installation)
+
 # Installation 
 SqlKata provide an easy way to execute your queries, by using the famous package Dapper.    
 
