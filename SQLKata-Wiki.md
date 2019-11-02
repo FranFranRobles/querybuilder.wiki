@@ -5,10 +5,10 @@
 * [Query Logging](#query-logging)
 * [Inserting, Updating, Deleting](#insert--update--delete)
 
-#Building Queries
+# Building Queries
 * [Introduction](#introduction-to-query-building)
-* [Supported Databases](#supported-databases)
-#Features
+* [Supported Databases](#supported-databases)   
+# Features
 *[Compiler](#compilers)
 *[Select](#select)
 *[From](#from)
