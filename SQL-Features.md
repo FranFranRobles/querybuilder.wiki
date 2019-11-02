@@ -169,7 +169,7 @@ for example in SqlServer you can use the TABLESAMPLE to get a 10% sample of the 
 <pre>
 var query = new Query().FromRaw("Comments TABLESAMPLE SYSTEM (10 PERCENT)")    
 SELECT * FROM Comments TABLESAMPLE SYSTEM (10 PERCENT)   
-</pre>
+</pre>    
 ## Where
 SqlKata offers many useful methods to make it easy writing Where conditions.   
 
