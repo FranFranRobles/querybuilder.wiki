@@ -63,13 +63,13 @@ XQuery class
 XQuery constructor requires two mandatory parameters, the Database connection (of type IDbConnection) instance and the Compiler instance.    
 
 Note: XQuery extends the Query class and support all methods supported by the later    
-<pre>
+```
 var connection = new MySqlConnection(    
     "Host=localhost;Port=3306;User=user;Password=secret;Database=Users;SslMode=None"    
 );
 var compiler = new MySqlCompiler();    
 var users = new XQuery(connection, compiler).From("Users").Limit(10).Get(); 
-</pre>   
+```   
 While this approach works as expected but it becomes easily cumbersome to use on big projects, since you have to keep reference for those required parameters, and on environments using DI containers.    
 
 In these cases it's recommended to use the QueryFactory factory class.    
@@ -94,7 +94,7 @@ Asp.Net Core DI Container
 On Asp.Net core projects, you can setup your container to resolve the needed instances of the factory.   
 
 In Startup.cs    
-<pre>
+```
 services.Add<QueryFactory>(() => {   
 
     // In real life you may read the configuration dynamically    
@@ -106,9 +106,9 @@ services.Add<QueryFactory>(() => {
 
     return new QueryFactory(connection, compiler);    
 });    
-</pre>
+```
 and in the HomeController.cs    
-<pre>
+```
 using SqlKata;      
 using SqlKata.Execution;        
 public class HomeController {        
@@ -124,7 +124,7 @@ public class HomeController {
        return Ok(books);      
     }       
 }    
-</pre>
+```
 # Fetch Records
 SqlKata provides the following methods to help executing your queries:    
 
@@ -136,11 +136,11 @@ SqlKata provides the following methods to help executing your queries:
   
 Retrieving Records   
 By default calling the Get method returns an IEnumerable<dynamic>, giving you the max flexibility    
+```
+var db = new QueryFactory(connection, new SqlServerCompiler());    
 
-`var db = new QueryFactory(connection, new SqlServerCompiler());`    
-
-`IEnumerable<dynamic> users = db.Query("Users").Get();`    
-
+IEnumerable<dynamic> users = db.Query("Users").Get();    
+```
 However you can use the generic overload when you prefer strong types instead    
 `IEnumerable<User> users = db.Query("Users").Get<User>();`    
 
@@ -156,7 +156,7 @@ To paginate your data, use the Paginate(pageNumber, perPage?) method instead of 
 the Paginate method accept two parameters, the page number (1 based) and an optional perPage that defaults to 25, and return an instance of type PaginationResult.    
 
 The PaginationResult expose the Each property that implements the Enumerable interface so you can safely iterate over the returned data.   
-<pre>
+```
 // users is of type `PaginationResult`
 var users = query.Paginate(1, 10);    
 
@@ -164,11 +164,11 @@ foreach(var user in users.Each)
 {    
     Console.WriteLine($"Id: {user.Id}, Name: {user.Name}");    
 }    
-</pre>
+```
 Next and Previous    
 You can call the Next and Previous methods to get the Next/Previous page respectively.    
 
-<pre>
+```
 var page1 = query.Paginate(1);
 foreach(var item in page1.Each)    
 {    
@@ -181,12 +181,12 @@ foreach(var item in page2.Each)
 {   
     // print items in the 2nd page   
 }
-</pre>    
+```    
 Next and Previous Queries    
 Sometimes you may need to access the underlying queries for the next and previous methods. Use the NextQuery and  PreviousQuery respectively in this case.    
 
 Accessing the queries can sometime more beneficial if you want more control, i.e. adding additional constraint.     
-<pre>
+```
 var currentPage = query.Paginate(1, 10);    
 
 foreach(var item in currentPage.Each)    
@@ -200,11 +200,11 @@ foreach(var item in publishedInPage2.Each)
 {   
     // print published books only in page 2     
 }     
-</pre>
+```
 Looping over all records example   
 This example may not be used in real cases, use the Chunk method instead if you need such functionality   
 
-<pre>
+```
 var currentPage = db.Query("Books").OrderBy("Date").Paginate(1);     
 
 while(currentPage.HasNext)    
@@ -216,13 +216,13 @@ while(currentPage.HasNext)
     }     
     currentPage = currentPage.Next();    
 }    
-</pre>
+```
 Data Chunks    
 Sometimes you may want to retrieve data in chunks to prevent loading the whole table one time in memory, for this you can use the Chunk method.    
 
 This is useful in situations where you have thousands of records.    
 
-<pre>
+```
 query.Chunk(100, (rows, page) => {    
     Console.WriteLine($"Fetching page: {page}");    
     foreach(var row in rows)    
@@ -230,9 +230,9 @@ query.Chunk(100, (rows, page) => {
         // do something with row   
     }   
 });    
-</pre>
+```
 To stop retrieving chunks simply use the Chunk(int chunkSize, Func<IEnumerable<dynamic>, int, bool> func) overload and return false from the invoked action    
-<pre>
+```
 query.Chunk(100, (rows, page) => {    
     // process rows    
     if(page == 3) {    
@@ -242,7 +242,7 @@ query.Chunk(100, (rows, page) => {
     // return true to continue    
     return true;    
 });  
-</pre>  
+```
 Execute Raw Statements   
 If you want to execute free raw statements, use the QueryFactory.Select and QueryFactory.Statement methods.    
 
@@ -253,14 +253,14 @@ QueryFactory.Statement allows you to execute arbitrary statements like truncate 
 # Query Logging
 
 SqlKata allows you to log your queries by implementing the Logger function on the QueryFactory class.
-<pre>
+```
 var db = new QueryFactory(connection, new SqlServerCompiler());   
 
 // Log the compiled query to the console   
 db.Logger = compiled => {    
     Console.WriteLine(compiled.ToString());    
 };   
-</pre>
+```
 
 `var users = db.Query("Users").Get();`    
 Will print to the console    
@@ -276,34 +276,34 @@ SqlKata provides the following methods to help with updating/inserting/deleting 
 `var db = new QueryFactory(connection, new SqlServerCompiler());`   
 
 Update Existing Data
-<pre>     
+```     
 int affected = db.Query("Books").Where("Id", 1).Update(new {   
     Price = 18,   
     Status = "active",   
 });   
-</pre>
+```
 Insert One Record
-<pre>    
+```    
 int affected = db.Query("Books").Insert(new {   
     Title = "Introduction to C#",    
     Price = 18,   
     Status = "active",    
 });
-</pre>    
+```    
 
 Insert One Record and get the Inserted Id   
 In version 1.1.0 we've added the ability to get the inserted id, in the database.    
-<pre>
+```
 var id = db.Query("Books").InsertGetId<int>(new {    
     Title = "Introduction to Dart",    
     Price = 0,   
     Status = "active"   
 });    
-</pre>
+```
 Note: Currently this method is able to get the Id for single insert statements. Multiple records is not supported yet.    
 
 Insert Multiple Record
-<pre>    
+```    
 var cols = new [] {"Name", "Price"};    
 
 var data = new [] {   
@@ -313,15 +313,15 @@ var data = new [] {
 };   
 
 db.Query("Products").Insert(cols, data);    
-</pre>
+```
 
 Insert From Existing Query
-<pre>
+```
 var articlesQuery = new Query("Articles").Where("Type", "Book").Limit(100);   
 var columns = new [] { "Title", "Price", "Status" };    
 
 int affected = db.Query("Books").Insert(columns, articlesQuery);   
-</pre>
+```
 Delete   
 `int affected = db.Query("Books").Where("Status", "inactive").Delete();`
 # Introduction to query building
@@ -332,7 +332,7 @@ Written in C#, the language we all love, you can check the source code on SqlKat
 It uses parameter binding technique to protect your application against SQL injection attacks. There is no need to clean strings being passed as bindings.
 
 In addition to protection against SQL injection attacks, this technique speeds up your query execution by letting the SQL engine caches and reuses the same query plan even if the parameters are changed.
-<pre>
+```
 IEnumerable<Post> posts = await db.Query("Posts")    
      .Where("Likes", ">", 10)       
      .WhereIn("Lang", new [] {"en", "fr"})     
@@ -346,7 +346,7 @@ SELECT [Id], [Title] FROM [Posts] WHERE
   [Lang] IN ( @p2, @p3 ) AND          
   [AuthorId] IS NOT NULL       
 ORDER BY [Date] DESC      
-</pre>
+```
 ### Installation    
 SqlKata is supported on both net fx and netstandard frameworks.
 
@@ -385,10 +385,11 @@ Sql Server
 `SELECT * FROM [Posts] ORDER BY (SELECT 0) OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY`    
 
 Legacy Sql Server (< 2012)   
-`SELECT * FROM (`
-    `SELECT *, ROW_NUMBER() OVER (ORDER BY (SELECT 0)) AS [row_num] FROM [Posts]`
-`) WHERE [row_num] BETWEEN 21 AND 30`   
-
+```
+SELECT * FROM (
+    SELECT *, ROW_NUMBER() OVER (ORDER BY (SELECT 0)) AS [row_num] FROM [Posts]
+) WHERE [row_num] BETWEEN 21 AND 30   
+```
 MySql   
 `SELECT * FROM `Posts` LIMIT 10 OFFSET 20`   
 
@@ -400,30 +401,35 @@ In this documentation, we will display the queries compiled by the SqlServer Com
 
 Supporting Legacy SqlServer < 2012
 Set the UseLegacyPagination flag to true if you want to target legacy Sql Server.
-
-` var compiler = new SqlServerCompiler {`
-     `UseLegacyPagination = true`
- `}`
+```
+var compiler = new SqlServerCompiler {
+     UseLegacyPagination = true
+ }
+```
 ## Select
 Select a single or many columns
 
-`new Query("Posts").Select("Id", "Title", "CreatedAt as Date");`    
-`SELECT [Id], [Title], [CreatedAt] AS [Date] FROM [Posts]`    
+```
+new Query("Posts").Select("Id", "Title", "CreatedAt as Date");    
+SELECT [Id], [Title], [CreatedAt] AS [Date] FROM [Posts]
+```    
 Note: You can use the as keyword to alias a column in the select list   
 
 Sub query    
 Select from a sub query    
-<pre>
+```
 var countQuery = new Query("Comments").WhereColumns("Comments.PostId", "Posts.Id").AsCount();   
 
 new Query("Posts").Select("Id").Select(countQuery, "CommentsCount");    
 SELECT [Id], (SELECT COUNT(*) AS [count] FROM [Comments] WHERE [Comments].[PostId] = [Posts].[Id]) AS [CommentsCount] FROM [Posts] 
-</pre>   
+```   
 Raw
 Your friend when you need the full freedom
 
-`new Query("Posts").Select("Id").SelectRaw("count(1) over(partition by AuthorId) as PostsByAuthor")`   
-`SELECT [Id], count(1) over(partition by AuthorId) as PostsByAuthor FROM [Posts]`   
+```
+new Query("Posts").Select("Id").SelectRaw("count(1) over(partition by AuthorId) as PostsByAuthor")   
+SELECT [Id], count(1) over(partition by AuthorId) as PostsByAuthor FROM [Posts]   
+```
 
 Identify columns and tables inside Raw   
 You can wrap your identifier inside [ and ] so they get recognized by SqlKata as an identifier, so we can rewrite the same example above as   
