@@ -1,9 +1,9 @@
 Installing SqlKata
 * [Installation](#Installation)
-* [Project setup](#Setup Your Project)
-* []()
-* []()
-* []()
+* [Project setup](#setup-your-project)
+* [Fetch Records](#fetch-records)
+* [Query Logging](#query-logging)
+* [Inserting, Updating, Deleting](#insert--update--delete)
 
 # Installation 
 SqlKata provide an easy way to execute your queries, by using the famous package Dapper.    
